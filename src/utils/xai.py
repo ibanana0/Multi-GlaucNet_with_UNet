@@ -306,6 +306,40 @@ class ClinicalAuditor:
         }
 
     @staticmethod
+    def _measure_vcdr_acdr(od_mask: torch.Tensor, oc_mask: torch.Tensor) -> Tuple[float, float]:
+        """Menghitung vCDR dan aCDR dari dua masker biner 2D (OD dan OC)."""
+        od_area = float(od_mask.sum().item())
+        if od_area <= 0:
+            return float("nan"), float("nan")
+        oc_clean = oc_mask & od_mask
+        oc_area = float(oc_clean.sum().item())
+        if oc_area <= 0:
+            return 0.0, 0.0
+        od_ys = torch.where(od_mask)[0]
+        oc_ys = torch.where(oc_clean)[0]
+        od_h = float(od_ys.max().item() - od_ys.min().item() + 1)
+        oc_h = float(oc_ys.max().item() - oc_ys.min().item() + 1)
+        vcdr = min(1.0, oc_h / max(od_h, 1.0))
+        acdr = min(1.0, oc_area / od_area)
+        return vcdr, acdr
+
+    @staticmethod
+    def _measure_vessel_density(retina_mask: torch.Tensor, vessel_mask: torch.Tensor) -> float:
+        """Menghitung Vessel Density (%) di dalam area retina aktif."""
+        retina_area = float(retina_mask.sum().item())
+        if retina_area <= 0:
+            return float("nan")
+        vessel_area = float((vessel_mask & retina_mask).sum().item())
+        return (vessel_area / retina_area) * 100.0
+
+    @staticmethod
+    def _binary_dice(pred_mask: torch.Tensor, gt_mask: torch.Tensor) -> float:
+        """Menghitung Dice score biner untuk satu sampel 2D."""
+        inter = float((pred_mask & gt_mask).sum().item())
+        denom = float(pred_mask.sum().item() + gt_mask.sum().item())
+        return (2.0 * inter / denom) if denom > 0 else 1.0
+
+    @staticmethod
     @torch.no_grad()
     def extract_clinical_biomarkers(
         I_orig: torch.Tensor,
@@ -328,36 +362,10 @@ class ClinicalAuditor:
             od_mask = M_od[b, 0] > 0.5
             vessel_mask = M_vessel[b, 0] > 0.5
             retina_mask = I_orig[b].sum(dim=0) > 1e-3
+            oc_mask = (M_oc[b, 0] > 0.5) if M_oc is not None else torch.zeros_like(od_mask, dtype=torch.bool)
 
-            # Optic Cup secara anatomis harus berada di dalam Optic Disc
-            if M_oc is not None:
-                oc_mask = (M_oc[b, 0] > 0.5) & od_mask
-            else:
-                oc_mask = torch.zeros_like(od_mask, dtype=torch.bool)
-
-            od_area = float(od_mask.sum().item())
-            oc_area = float(oc_mask.sum().item())
-
-            if od_area > 0:
-                od_ys = torch.where(od_mask)[0]
-                od_h = float(od_ys.max().item() - od_ys.min().item() + 1)
-                if oc_area > 0:
-                    oc_ys = torch.where(oc_mask)[0]
-                    oc_h = float(oc_ys.max().item() - oc_ys.min().item() + 1)
-                    vcdr = min(1.0, oc_h / max(od_h, 1.0))
-                else:
-                    vcdr = 0.0
-                acdr = min(1.0, oc_area / od_area)
-            else:
-                vcdr = float("nan")
-                acdr = float("nan")
-
-            retina_area = float(retina_mask.sum().item())
-            if retina_area > 0:
-                vessel_area = float((vessel_mask & retina_mask).sum().item())
-                vessel_density = (vessel_area / retina_area) * 100.0
-            else:
-                vessel_density = float("nan")
+            vcdr, acdr = ClinicalAuditor._measure_vcdr_acdr(od_mask, oc_mask)
+            vessel_density = ClinicalAuditor._measure_vessel_density(retina_mask, vessel_mask)
 
             vcdr_list.append(vcdr)
             acdr_list.append(acdr)
@@ -367,4 +375,60 @@ class ClinicalAuditor:
             "vcdr": vcdr_list,
             "acdr": acdr_list,
             "vessel_density": vd_list
+        }
+
+    @staticmethod
+    @torch.no_grad()
+    def compute_gt_comparison_metrics(
+        I_orig: torch.Tensor,
+        M_od: torch.Tensor,
+        M_oc: Optional[torch.Tensor],
+        M_vessel: torch.Tensor,
+        gt_od: torch.Tensor,
+        gt_oc: torch.Tensor,
+        gt_vessel: torch.Tensor
+    ) -> Dict[str, List[float]]:
+        """
+        Membandingkan prediksi segmentasi Tahap 1 terhadap Ground Truth masker asli (jika tersedia):
+        Menghasilkan Dice (OD, OC, Vessel) serta vCDR_GT, aCDR_GT, dan Vessel Density_GT.
+        Sampel tanpa anotasi GT menghasilkan NaN agar rata-rata tetap akurat.
+        """
+        B = I_orig.size(0)
+        dice_od_l, dice_oc_l, dice_v_l = [], [], []
+        vcdr_gt_l, acdr_gt_l, vd_gt_l = [], [], []
+
+        for b in range(B):
+            retina_mask = I_orig[b].sum(dim=0) > 1e-3
+            p_od = M_od[b, 0] > 0.5
+            p_oc = (M_oc[b, 0] > 0.5) if M_oc is not None else torch.zeros_like(p_od, dtype=torch.bool)
+            p_v = M_vessel[b, 0] > 0.5
+
+            g_od = gt_od[b, 0] > 0.5
+            g_oc = gt_oc[b, 0] > 0.5
+            g_v = gt_vessel[b, 0] > 0.5
+
+            has_od = bool(g_od.any().item())
+            has_oc = bool(g_oc.any().item())
+            has_v = bool(g_v.any().item())
+
+            dice_od_l.append(ClinicalAuditor._binary_dice(p_od, g_od) if has_od else float("nan"))
+            dice_oc_l.append(ClinicalAuditor._binary_dice(p_oc, g_oc) if (has_oc and M_oc is not None) else float("nan"))
+            dice_v_l.append(ClinicalAuditor._binary_dice(p_v, g_v) if has_v else float("nan"))
+
+            if has_od and has_oc:
+                v_gt, a_gt = ClinicalAuditor._measure_vcdr_acdr(g_od, g_oc)
+            else:
+                v_gt, a_gt = float("nan"), float("nan")
+            vcdr_gt_l.append(v_gt)
+            acdr_gt_l.append(a_gt)
+
+            vd_gt_l.append(ClinicalAuditor._measure_vessel_density(retina_mask, g_v) if has_v else float("nan"))
+
+        return {
+            "dice_od": dice_od_l,
+            "dice_oc": dice_oc_l,
+            "dice_vessel": dice_v_l,
+            "vcdr_gt": vcdr_gt_l,
+            "acdr_gt": acdr_gt_l,
+            "vessel_density_gt": vd_gt_l,
         }

@@ -31,7 +31,11 @@ from src.models import VanillaDUNet, HybridDUNet, ThreeBranchResNet50
 from src.dataset.smdg_dataset import get_dataloaders
 from src.dataset.master_split import get_dataset_origin
 from src.utils.xai import ClosedFormBranchAttribution, MultiBranchGradCAM, ClinicalAuditor
-from src.utils.visualizer import save_gradcam_multibranch_plot, save_branch_attribution_boxplot
+from src.utils.visualizer import (
+    save_gradcam_multibranch_plot,
+    save_branch_attribution_boxplot,
+    save_misclassification_gt_comparison_plot
+)
 
 
 def get_device(preferred: str = "auto") -> torch.device:
@@ -160,15 +164,18 @@ def run_xai_evaluation(args):
     attribution_engine = ClosedFormBranchAttribution(detector)
 
     records = []
-    sample_pool = []  # Menyimpan sampel kandidat untuk Grad-CAM
+    sample_pool = []       # Menyimpan sampel kandidat untuk Grad-CAM umum
+    gt_misclass_pool = []  # Menyimpan kasus FP/FN yang memiliki Ground Truth masker
 
     processed_count = 0
     with torch.no_grad():
         for batch_idx, batch in enumerate(tqdm(test_loader, desc="Attribution Evaluation")):
             I_orig = batch["image"].to(device)
             targets = batch["label"].to(device)
+            gt_od = batch["od_mask"].to(device)
+            gt_oc = batch["oc_mask"].to(device)
+            gt_vessel = batch["vessel_mask"].to(device)
             image_ids = batch.get("image_id", [str(i) for i in range(I_orig.size(0))])
-            datasets = batch.get("dataset", ["Unknown"] * I_orig.size(0))
 
             # Segmentasi OD, OC, dan Vessel
             prob_od = model_od(I_orig)
@@ -177,8 +184,11 @@ def run_xai_evaluation(args):
             M_vessel = (prob_vessel > 0.5).float()
             M_oc = (model_oc(I_orig) > 0.5).float() if model_oc is not None else None
 
-            # Ekstraksi Biomarker Klinis (vCDR, aCDR, Vessel Density)
+            # Ekstraksi Biomarker Klinis (vCDR, aCDR, Vessel Density) & Komparasi GT Masker
             biomarkers = ClinicalAuditor.extract_clinical_biomarkers(I_orig, M_od, M_oc, M_vessel)
+            gt_metrics = ClinicalAuditor.compute_gt_comparison_metrics(
+                I_orig, M_od, M_oc, M_vessel, gt_od, gt_oc, gt_vessel
+            )
 
             I_od = I_orig * M_od
             I_vessel = I_orig * M_vessel
@@ -206,6 +216,13 @@ def run_xai_evaluation(args):
                 else:
                     cm_group = "FN"
 
+                vcdr_p = biomarkers["vcdr"][i]
+                vcdr_g = gt_metrics["vcdr_gt"][i]
+                vd_p = biomarkers["vessel_density"][i]
+                vd_g = gt_metrics["vessel_density_gt"][i]
+                delta_vcdr = (vcdr_p - vcdr_g) if (np.isfinite(vcdr_p) and np.isfinite(vcdr_g)) else float("nan")
+                delta_vd = (vd_p - vd_g) if (np.isfinite(vd_p) and np.isfinite(vd_g)) else float("nan")
+
                 rec = {
                     "image_id": img_id,
                     "dataset": ds_name,
@@ -214,9 +231,17 @@ def run_xai_evaluation(args):
                     "pred_label": pred_label,
                     "cm_group": cm_group,
                     "is_correct": bool(pred_label == y_val),
-                    "vcdr": biomarkers["vcdr"][i],
+                    "vcdr": vcdr_p,
                     "acdr": biomarkers["acdr"][i],
-                    "vessel_density": biomarkers["vessel_density"][i],
+                    "vessel_density": vd_p,
+                    "dice_od": gt_metrics["dice_od"][i],
+                    "dice_oc": gt_metrics["dice_oc"][i],
+                    "dice_vessel": gt_metrics["dice_vessel"][i],
+                    "vcdr_gt": vcdr_g,
+                    "acdr_gt": gt_metrics["acdr_gt"][i],
+                    "vessel_density_gt": vd_g,
+                    "delta_vcdr": delta_vcdr,
+                    "delta_vessel_density": delta_vd,
                     "S_orig": float(attr["S_orig"][i].item()),
                     "S_od": float(attr["S_od"][i].item()),
                     "S_vessel": float(attr["S_vessel"][i].item()),
@@ -229,7 +254,7 @@ def run_xai_evaluation(args):
                 records.append(rec)
 
                 # Simpan metadata & tensor sampel kandidat (di CPU agar VRAM bersih)
-                if len(sample_pool) < 200:  # Pool terbatas untuk menghemat RAM
+                if len(sample_pool) < 200:
                     sample_pool.append({
                         "image_id": rec["image_id"],
                         "true_label": y_val,
@@ -240,6 +265,35 @@ def run_xai_evaluation(args):
                         "I_orig": I_orig[i:i+1].cpu(),
                         "I_od": I_od[i:i+1].cpu(),
                         "I_vessel": I_vessel[i:i+1].cpu()
+                    })
+
+                # Simpan kasus Misclassification (FP / FN) yang memiliki GT masker valid
+                has_gt_od_oc = np.isfinite(rec["dice_od"])
+                has_gt_vess = np.isfinite(rec["dice_vessel"])
+                if cm_group in ("FP", "FN") and (has_gt_od_oc or has_gt_vess) and len(gt_misclass_pool) < 40:
+                    gt_misclass_pool.append({
+                        "cm_group": cm_group,
+                        "image_id": rec["image_id"],
+                        "dataset": ds_name,
+                        "true_label": y_val,
+                        "pred_prob": p_val,
+                        "pred_label": pred_label,
+                        "vcdr": vcdr_p,
+                        "vcdr_gt": vcdr_g,
+                        "vd": vd_p,
+                        "vd_gt": vd_g,
+                        "dice_od": rec["dice_od"],
+                        "dice_oc": rec["dice_oc"],
+                        "dice_vessel": rec["dice_vessel"],
+                        "I_orig": I_orig[i:i+1].cpu(),
+                        "I_od": I_od[i:i+1].cpu(),
+                        "I_vessel": I_vessel[i:i+1].cpu(),
+                        "M_od": M_od[i, 0].cpu().numpy(),
+                        "M_oc": M_oc[i, 0].cpu().numpy() if M_oc is not None else None,
+                        "M_vessel": M_vessel[i, 0].cpu().numpy(),
+                        "gt_od": gt_od[i, 0].cpu().numpy(),
+                        "gt_oc": gt_oc[i, 0].cpu().numpy(),
+                        "gt_vessel": gt_vessel[i, 0].cpu().numpy(),
                     })
 
             processed_count += B
@@ -314,12 +368,18 @@ def run_xai_evaluation(args):
             "cams": cams
         })
 
-    gradcam_engine.remove_hooks()
-    torch.cuda.empty_cache()
-
     # Simpan Gambar Komposit Grad-CAM
     gradcam_plot_path = output_dir / "gradcam_representative_cases.png"
     save_gradcam_multibranch_plot(cases_data_for_plot, save_path=str(gradcam_plot_path))
+
+    # 4b. Visualisasi Komparasi Misclassification (FP / FN) vs Ground Truth Masker
+    gt_misclass_cases = _prepare_gt_misclass_cases(gt_misclass_pool, gradcam_engine, device, to_hwc)
+    gradcam_engine.remove_hooks()
+    torch.cuda.empty_cache()
+
+    if gt_misclass_cases:
+        gt_comp_path = output_dir / "misclassification_gt_comparison.png"
+        save_misclassification_gt_comparison_plot(gt_misclass_cases, save_path=str(gt_comp_path))
 
     # Ekspor Laporan Audit Klinis (Pilar 3)
     clinical_audit_path = output_dir / "clinical_validation_audit.md"
@@ -345,6 +405,68 @@ def _select_representative_cases(sample_pool: List[Dict]) -> Dict[str, Optional[
     selected["False Positive"] = max(fp_candidates, key=lambda x: x["pred_prob"]) if fp_candidates else (tp_candidates[0] if tp_candidates else None)
     selected["False Negative"] = min(fn_candidates, key=lambda x: x["pred_prob"]) if fn_candidates else (tn_candidates[0] if tn_candidates else None)
     return selected
+
+
+def _prepare_gt_misclass_cases(
+    gt_pool: List[Dict],
+    gradcam_engine: MultiBranchGradCAM,
+    device: torch.device,
+    to_hwc_fn
+) -> List[Dict[str, Any]]:
+    """Memilih sampel FP & FN yang memiliki Ground Truth masker (OD/OC dan Vessel) untuk komparasi."""
+    if not gt_pool:
+        return []
+
+    chosen = []
+    # 1. FP & FN dengan GT OD/OC
+    for grp, title in [("FP", "FP (OD/OC GT)"), ("FN", "FN (OD/OC GT)")]:
+        cands = [s for s in gt_pool if s["cm_group"] == grp and np.isfinite(s["dice_od"])]
+        if cands:
+            s = max(cands, key=lambda x: x["pred_prob"]) if grp == "FP" else min(cands, key=lambda x: x["pred_prob"])
+            chosen.append((title, "od", s))
+
+    # 2. FP & FN dengan GT Vessel
+    for grp, title in [("FP", "FP (Vessel GT)"), ("FN", "FN (Vessel GT)")]:
+        cands = [s for s in gt_pool if s["cm_group"] == grp and np.isfinite(s["dice_vessel"])]
+        if cands:
+            s = max(cands, key=lambda x: x["pred_prob"]) if grp == "FP" else min(cands, key=lambda x: x["pred_prob"])
+            chosen.append((title, "vessel", s))
+
+    cases_out = []
+    for title, mode, s in chosen:
+        cams = gradcam_engine.generate_cam(
+            s["I_orig"].to(device), s["I_od"].to(device), s["I_vessel"].to(device),
+            target_class=s["pred_label"]
+        )
+        if mode == "od":
+            v_gt_s = f"{s['vcdr_gt']:.2f}" if np.isfinite(s["vcdr_gt"]) else "N/A"
+            v_pr_s = f"{s['vcdr']:.2f}" if np.isfinite(s["vcdr"]) else "N/A"
+            oc_d_s = f" | OC Dice={s['dice_oc']:.2f}" if np.isfinite(s["dice_oc"]) else ""
+            metric_line = f"vCDR GT={v_gt_s} vs Pred={v_pr_s}\nOD Dice={s['dice_od']:.2f}{oc_d_s}"
+            gt_p, gt_s = s["gt_od"], (s["gt_oc"] if s["gt_oc"].max() > 0.5 else None)
+            pr_p, pr_s = s["M_od"], s["M_oc"]
+            cam_target = cams["od"]
+        else:
+            metric_line = f"VD GT={s['vd_gt']:.1f}% vs Pred={s['vd']:.1f}%\nVessel Dice={s['dice_vessel']:.2f}"
+            gt_p, gt_s = s["gt_vessel"], None
+            pr_p, pr_s = s["M_vessel"], None
+            cam_target = cams["vessel"]
+
+        cases_out.append({
+            "category": title,
+            "image_id": s["image_id"],
+            "true_label": s["true_label"],
+            "prob": s["pred_prob"],
+            "metric_line": metric_line,
+            "I_orig": to_hwc_fn(s["I_orig"]),
+            "gt_primary": gt_p,
+            "gt_secondary": gt_s,
+            "pred_primary": pr_p,
+            "pred_secondary": pr_s,
+            "cam_orig": cams["orig"],
+            "cam_target": cam_target,
+        })
+    return cases_out
 
 
 def _generate_attribution_markdown_summary(df: pd.DataFrame, out_path: Path):
@@ -431,7 +553,56 @@ def _generate_clinical_audit_markdown(audit_results: List[Dict], df_attr: pd.Dat
             f"{vd_m:.2f} ± {vd_s:.2f}% | {sub['pct_orig'].mean():.1f}% | {sub['pct_od'].mean():.1f}% | {sub['pct_vessel'].mean():.1f}% |"
         )
 
-    md.append("\n## 3. Uji Korelasi Statistik Biomarker Klinis vs Model")
+    md.append("\n## 3. Audit Komparasi Misclassification vs Ground Truth Masker (Error Propagation Check)")
+    md.append("Mengukur apakah kesalahan prediksi (FP/FN) disebabkan oleh kegagalan segmentasi Tahap 1 terhadap Ground Truth Masker, atau murni ambiguitas kasus klinis:\n")
+
+    gt_od_df = df_attr[df_attr["dice_od"].notna()]
+    gt_v_df = df_attr[df_attr["dice_vessel"].notna()]
+
+    if len(gt_od_df) > 0:
+        md.append("### A. Subset Beranotasi Ground Truth Optic Disc & Cup")
+        md.append("| Kelompok | N | Dice OD | Dice OC | vCDR GT | vCDR Pred | |ΔvCDR| |")
+        md.append("|---|---:|---:|---:|---:|---:|---:|")
+        for label_grp, cond in [
+            ("**Prediksi Benar (TP+TN)**", gt_od_df["is_correct"] == True),
+            ("**False Positive (FP)**", gt_od_df["cm_group"] == "FP"),
+            ("**False Negative (FN)**", gt_od_df["cm_group"] == "FN"),
+        ]:
+            sub = gt_od_df[cond]
+            if len(sub) == 0:
+                continue
+            d_od = sub["dice_od"].mean()
+            d_oc = sub["dice_oc"].mean() if sub["dice_oc"].notna().any() else float("nan")
+            v_g = sub["vcdr_gt"].mean() if sub["vcdr_gt"].notna().any() else float("nan")
+            v_p = sub["vcdr"].mean() if sub["vcdr"].notna().any() else float("nan")
+            dv = sub["delta_vcdr"].abs().mean() if sub["delta_vcdr"].notna().any() else float("nan")
+            md.append(
+                f"| {label_grp} | {len(sub)} | {d_od:.4f} | "
+                f"{f'{d_oc:.4f}' if np.isfinite(d_oc) else 'N/A'} | "
+                f"{f'{v_g:.3f}' if np.isfinite(v_g) else 'N/A'} | "
+                f"{f'{v_p:.3f}' if np.isfinite(v_p) else 'N/A'} | "
+                f"{f'{dv:.3f}' if np.isfinite(dv) else 'N/A'} |"
+            )
+
+    if len(gt_v_df) > 0:
+        md.append("\n### B. Subset Beranotasi Ground Truth Pembuluh Darah (Vessel)")
+        md.append("| Kelompok | N | Dice Vessel | Vessel Density GT | Vessel Density Pred | |ΔVD| |")
+        md.append("|---|---:|---:|---:|---:|---:|")
+        for label_grp, cond in [
+            ("**Prediksi Benar (TP+TN)**", gt_v_df["is_correct"] == True),
+            ("**False Positive (FP)**", gt_v_df["cm_group"] == "FP"),
+            ("**False Negative (FN)**", gt_v_df["cm_group"] == "FN"),
+        ]:
+            sub = gt_v_df[cond]
+            if len(sub) == 0:
+                continue
+            d_v = sub["dice_vessel"].mean()
+            vd_g = sub["vessel_density_gt"].mean()
+            vd_p = sub["vessel_density"].mean()
+            dvd = sub["delta_vessel_density"].abs().mean()
+            md.append(f"| {label_grp} | {len(sub)} | {d_v:.4f} | {vd_g:.2f}% | {vd_p:.2f}% | {dvd:.2f}% |")
+
+    md.append("\n## 4. Uji Korelasi Statistik Biomarker Klinis vs Model")
     corr_vcdr_prob = ClinicalAuditor.compute_clinical_correlations(df_attr["vcdr"].values, df_attr["pred_prob"].values)
     corr_vcdr_sod = ClinicalAuditor.compute_clinical_correlations(df_attr["vcdr"].values, df_attr["S_od"].values)
     corr_vd_prob = ClinicalAuditor.compute_clinical_correlations(df_attr["vessel_density"].values, df_attr["pred_prob"].values)
@@ -444,7 +615,7 @@ def _generate_clinical_audit_markdown(audit_results: List[Dict], df_attr: pd.Dat
     md.append(f"| Vessel Density vs Probabilitas Glaukoma (`pred_prob`) | {corr_vd_prob['pearson_r']:.4f} | {corr_vd_prob['pearson_p']:.2e} | {corr_vd_prob['spearman_rho']:.4f} | {corr_vd_prob['spearman_p']:.2e} |")
     md.append(f"| Vessel Density vs Kontribusi Logit Vessel (`S_vessel`) | {corr_vd_svess['pearson_r']:.4f} | {corr_vd_svess['pearson_p']:.2e} | {corr_vd_svess['spearman_rho']:.4f} | {corr_vd_svess['spearman_p']:.2e} |")
 
-    md.append("\n## 4. Kesimpulan Integritas Klinis")
+    md.append("\n## 5. Kesimpulan Integritas Klinis")
     if all_passed:
         md.append("- **Status Anti-Shortcut**: **100% Lolos Audit**. Seluruh energi aktivasi Grad-CAM terpusat pada struktur vaskular dan diskus saraf optik di dalam retina.")
     else:

@@ -369,3 +369,87 @@ def save_branch_attribution_boxplot(
     plt.savefig(save_path, dpi=300, bbox_inches="tight")
     plt.close()
     print(f"📊 Visualisasi Distribusi Kontribusi Cabang disimpan ke: {save_path} (DPI 300)")
+
+
+def save_misclassification_gt_comparison_plot(
+    cases_data: List[Dict[str, Any]],
+    save_path: str = "results/xai/misclassification_gt_comparison.png"
+):
+    """
+    Menyimpan plot komparasi kasus Misclassification (FP / FN) terhadap Ground Truth Masker (DPI 300).
+    Kolom:
+    1. Citra Asli (I_orig)
+    2. Ground Truth Masker (OD=Hijau, OC=Biru/Cyan, atau Vessel=Hijau)
+    3. Prediksi Masker DUNet (OD=Hijau, OC=Biru/Cyan, atau Vessel=Hijau)
+    4. Grad-CAM Global Retina
+    5. Grad-CAM Fokus Cabang (OD atau Vessel sesuai tipe GT)
+    """
+    Path(save_path).parent.mkdir(parents=True, exist_ok=True)
+    n_rows = len(cases_data)
+    if n_rows == 0:
+        print("⚠️ Tidak ada kasus misclassification dengan GT masker untuk divisualisasikan.")
+        return
+
+    n_cols = 5
+    fig, axes = plt.subplots(n_rows, n_cols, figsize=(n_cols * 3.6, n_rows * 3.7))
+    if n_rows == 1:
+        axes = np.expand_dims(axes, 0)
+
+    col_titles = [
+        "Citra Asli",
+        "Ground Truth Mask",
+        "Prediksi Mask (DUNet)",
+        "Grad-CAM: Global Retina",
+        "Grad-CAM: Cabang Target"
+    ]
+    for c_idx, title in enumerate(col_titles):
+        axes[0, c_idx].set_title(title, fontsize=11, fontweight="bold", pad=10)
+
+    def overlay_masks(base_img, mask_primary, mask_secondary=None):
+        vis = base_img.copy()
+        if mask_primary is not None and mask_primary.max() > 0.5:
+            # Warna hijau terang untuk OD atau Vessel
+            m1 = mask_primary > 0.5
+            vis[m1] = 0.5 * vis[m1] + 0.5 * np.array([0.0, 1.0, 0.2], dtype=np.float32)
+        if mask_secondary is not None and mask_secondary.max() > 0.5:
+            # Warna cyan/biru terang untuk Optic Cup
+            m2 = mask_secondary > 0.5
+            vis[m2] = 0.4 * vis[m2] + 0.6 * np.array([0.0, 0.8, 1.0], dtype=np.float32)
+        return np.clip(vis, 0.0, 1.0)
+
+    def overlay_cam(base_img, cam_mask):
+        heatmap = cv2.applyColorMap(np.uint8(255 * np.clip(cam_mask, 0.0, 1.0)), cv2.COLORMAP_JET)
+        heatmap = cv2.cvtColor(heatmap, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
+        return np.clip(0.55 * base_img + 0.45 * heatmap, 0.0, 1.0)
+
+    for r_idx, case in enumerate(cases_data):
+        img = case["I_orig"]
+        gt_view = overlay_masks(img, case["gt_primary"], case.get("gt_secondary"))
+        pred_view = overlay_masks(img, case["pred_primary"], case.get("pred_secondary"))
+        cam_global = overlay_cam(img, case["cam_orig"])
+        cam_target = overlay_cam(img, case["cam_target"])
+
+        axes[r_idx, 0].imshow(img)
+        axes[r_idx, 1].imshow(gt_view)
+        axes[r_idx, 2].imshow(pred_view)
+        axes[r_idx, 3].imshow(cam_global)
+        axes[r_idx, 4].imshow(cam_target)
+
+        gt_lbl = "Glaukoma" if case["true_label"] == 1 else "Normal"
+        pr_lbl = "Glaukoma" if case["prob"] >= 0.5 else "Normal"
+        row_label = (
+            f"[{case['category']}]\n"
+            f"ID: {case['image_id']}\n"
+            f"GT: {gt_lbl} | Pred: {pr_lbl} ({case['prob']:.2f})\n"
+            f"{case['metric_line']}"
+        )
+        axes[r_idx, 0].set_ylabel(row_label, fontsize=9, fontweight="semibold")
+
+        for c in range(n_cols):
+            axes[r_idx, c].set_xticks([])
+            axes[r_idx, c].set_yticks([])
+
+    plt.tight_layout()
+    plt.savefig(save_path, dpi=300, bbox_inches="tight")
+    plt.close()
+    print(f"📊 Visualisasi Komparasi Misclassification vs GT disimpan ke: {save_path} (DPI 300)")

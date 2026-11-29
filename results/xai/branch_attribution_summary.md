@@ -13,7 +13,10 @@ Evaluasi kontribusi aditif linier eksak pada lapisan klasifikasi Three-Branch Re
 | Kohort Normal (N=1137) | 80.72 ± 15.63% | 6.20 ± 6.01% | 13.08 ± 12.22% |
 | Kohort Glaukoma (N=716) | 85.43 ± 14.09% | **4.69 ± 5.42%** | 9.87 ± 11.02% |
 
-## 2. Analisis Signifikansi Klinis
-- **Peranan Biomarker Optic Disc**: Cabang Optic Disc secara konsisten menyumbang dorongan logit yang signifikan pada mata glaukoma, membuktikan bahwa fitur morfologi diskus dan mangkuk optik merupakan tumpuan utama model.
-- **Peranan Biomarker Vaskular**: Cabang pembuluh darah memberikan informasi komplementer terhadap pola arsitektur retina.
+## 2. Analisis Kontribusi Cabang Berdasarkan Ketepatan Prediksi
+- **Prediksi Benar (N=1657):** Orig `83.81%` | OD `5.12%` | Vessel `11.06%`
+- **Salah Klasifikasi / Misclassification (N=196):** Orig `71.78%` | OD `9.79%` | Vessel `18.43%`
+
+## 3. Kesimpulan Atribusi Aditif
+- **Cabang Dominan**: Cabang **Citra Asli** memberikan kontribusi logit rata-rata terbesar pada lapisan fusi linier.
 - **Sifat Dekomposisi Eksak**: Karena dihitung langsung dari sifat distributif aljabar linier, nilai atribusi bebas dari galat aproksimasi sampling (*zero estimation error*).

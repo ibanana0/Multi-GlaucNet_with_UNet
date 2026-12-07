@@ -1,0 +1,947 @@
+[
+  {
+    "image_id": "OIA-ODIR-TEST-OFFLINE-13",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.49098676443099976,
+    "prob_3branch": 0.5556366443634033,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "OIA-ODIR-TEST-OFFLINE-109",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.9180871248245239,
+    "prob_3branch": 0.03929515182971954,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "OIA-ODIR-TEST-OFFLINE-405",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.39244335889816284,
+    "prob_3branch": 0.6137228608131409,
+    "transition": "TN->FP"
+  },
+  {
+    "image_id": "OIA-ODIR-TEST-ONLINE-26",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.21873189508914948,
+    "prob_3branch": 0.6141126155853271,
+    "transition": "TN->FP"
+  },
+  {
+    "image_id": "OIA-ODIR-TEST-ONLINE-126",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.053465601056814194,
+    "prob_3branch": 0.5397249460220337,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "OIA-ODIR-TEST-ONLINE-173",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.0007072847220115364,
+    "prob_3branch": 0.6207684278488159,
+    "transition": "TN->FP"
+  },
+  {
+    "image_id": "OIA-ODIR-TEST-ONLINE-352",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.193828746676445,
+    "prob_3branch": 0.8840912580490112,
+    "transition": "TN->FP"
+  },
+  {
+    "image_id": "OIA-ODIR-TEST-ONLINE-461",
+    "ground_truth": 0,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.8794012069702148,
+    "prob_3branch": 0.2567497193813324,
+    "transition": "FP->TN"
+  },
+  {
+    "image_id": "OIA-ODIR-TEST-ONLINE-507",
+    "ground_truth": 0,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.8236428499221802,
+    "prob_3branch": 0.34620118141174316,
+    "transition": "FP->TN"
+  },
+  {
+    "image_id": "OIA-ODIR-TEST-ONLINE-676",
+    "ground_truth": 0,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.553955614566803,
+    "prob_3branch": 0.04860333725810051,
+    "transition": "FP->TN"
+  },
+  {
+    "image_id": "OIA-ODIR-TRAIN-516",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.8666629791259766,
+    "prob_3branch": 0.04890797287225723,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "OIA-ODIR-TRAIN-538",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.7787051200866699,
+    "prob_3branch": 0.35429564118385315,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "OIA-ODIR-TRAIN-570",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.823586642742157,
+    "prob_3branch": 0.46157073974609375,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "OIA-ODIR-TRAIN-609",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.23394984006881714,
+    "prob_3branch": 0.8367676138877869,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "OIA-ODIR-TRAIN-694",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.2977372109889984,
+    "prob_3branch": 0.5827716588973999,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "OIA-ODIR-TRAIN-733",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.9538585543632507,
+    "prob_3branch": 0.0853554829955101,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "OIA-ODIR-TRAIN-794",
+    "ground_truth": 0,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.7375634908676147,
+    "prob_3branch": 0.34073275327682495,
+    "transition": "FP->TN"
+  },
+  {
+    "image_id": "OIA-ODIR-TRAIN-1053",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.0763605535030365,
+    "prob_3branch": 0.6770420670509338,
+    "transition": "TN->FP"
+  },
+  {
+    "image_id": "OIA-ODIR-TRAIN-1463",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.21802598237991333,
+    "prob_3branch": 0.964282214641571,
+    "transition": "TN->FP"
+  },
+  {
+    "image_id": "OIA-ODIR-TRAIN-1556",
+    "ground_truth": 0,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.504517674446106,
+    "prob_3branch": 0.011033955030143261,
+    "transition": "FP->TN"
+  },
+  {
+    "image_id": "OIA-ODIR-TRAIN-2742",
+    "ground_truth": 0,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.9739219546318054,
+    "prob_3branch": 0.06627624481916428,
+    "transition": "FP->TN"
+  },
+  {
+    "image_id": "ORIGA-36",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.7457139492034912,
+    "prob_3branch": 0.4828399419784546,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "ORIGA-79",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.00739666074514389,
+    "prob_3branch": 0.5199136137962341,
+    "transition": "TN->FP"
+  },
+  {
+    "image_id": "ORIGA-196",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.22738027572631836,
+    "prob_3branch": 0.548661470413208,
+    "transition": "TN->FP"
+  },
+  {
+    "image_id": "ORIGA-362",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.20904602110385895,
+    "prob_3branch": 0.7547023296356201,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "ORIGA-377",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.9970611929893494,
+    "prob_3branch": 0.4207404851913452,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "ORIGA-429",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.9761704206466675,
+    "prob_3branch": 0.3719981610774994,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "ORIGA-534",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.29415836930274963,
+    "prob_3branch": 0.5071792006492615,
+    "transition": "TN->FP"
+  },
+  {
+    "image_id": "ORIGA-604",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.7080968618392944,
+    "prob_3branch": 0.48685988783836365,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "ORIGA-606",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.3291563391685486,
+    "prob_3branch": 0.6667779684066772,
+    "transition": "TN->FP"
+  },
+  {
+    "image_id": "ORIGA-626",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.8818701505661011,
+    "prob_3branch": 0.4228920042514801,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "ORIGA-629",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.23043647408485413,
+    "prob_3branch": 0.5559841990470886,
+    "transition": "TN->FP"
+  },
+  {
+    "image_id": "sjchoi86-HRF-249",
+    "ground_truth": 0,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.5062040090560913,
+    "prob_3branch": 0.36108559370040894,
+    "transition": "FP->TN"
+  },
+  {
+    "image_id": "sjchoi86-HRF-303",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.41599735617637634,
+    "prob_3branch": 0.7713460326194763,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "sjchoi86-HRF-370",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.3455874025821686,
+    "prob_3branch": 0.8214489817619324,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "sjchoi86-HRF-372",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.10521413385868073,
+    "prob_3branch": 0.5115371346473694,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "sjchoi86-HRF-378",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.9955258965492249,
+    "prob_3branch": 0.44372695684432983,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "sjchoi86-HRF-401",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.6089068055152893,
+    "prob_3branch": 0.024754231795668602,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "BEH-74",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.07328049093484879,
+    "prob_3branch": 0.5929458737373352,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "BEH-95",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.7160933017730713,
+    "prob_3branch": 0.3554137945175171,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "BEH-100",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.6674861907958984,
+    "prob_3branch": 0.38355308771133423,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "BEH-124",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.08550412952899933,
+    "prob_3branch": 0.5954165458679199,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "BEH-361",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.1668432354927063,
+    "prob_3branch": 0.5609021782875061,
+    "transition": "TN->FP"
+  },
+  {
+    "image_id": "BEH-424",
+    "ground_truth": 0,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.6696593761444092,
+    "prob_3branch": 0.2927228808403015,
+    "transition": "FP->TN"
+  },
+  {
+    "image_id": "BEH-502",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.05401915684342384,
+    "prob_3branch": 0.5028533339500427,
+    "transition": "TN->FP"
+  },
+  {
+    "image_id": "REFUGE1-train-378",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.0015650339191779494,
+    "prob_3branch": 0.8629608750343323,
+    "transition": "TN->FP"
+  },
+  {
+    "image_id": "CRFO-v4-15",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.4603947401046753,
+    "prob_3branch": 0.7740861177444458,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "CRFO-v4-56",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.4603947401046753,
+    "prob_3branch": 0.7740861177444458,
+    "transition": "TN->FP"
+  },
+  {
+    "image_id": "CRFO-v4-67",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.02682974748313427,
+    "prob_3branch": 0.6733084321022034,
+    "transition": "TN->FP"
+  },
+  {
+    "image_id": "DRISHTI-GS1-train-7",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.0368545837700367,
+    "prob_3branch": 0.885680615901947,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "G1020-39",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.6173067688941956,
+    "prob_3branch": 0.35276922583580017,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "G1020-41",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.25114622712135315,
+    "prob_3branch": 0.549842894077301,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "G1020-111",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.5314264297485352,
+    "prob_3branch": 0.49644529819488525,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "G1020-117",
+    "ground_truth": 0,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.529956579208374,
+    "prob_3branch": 0.22986067831516266,
+    "transition": "FP->TN"
+  },
+  {
+    "image_id": "G1020-178",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.029488032683730125,
+    "prob_3branch": 0.5122957229614258,
+    "transition": "TN->FP"
+  },
+  {
+    "image_id": "G1020-199",
+    "ground_truth": 0,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.514586865901947,
+    "prob_3branch": 0.424277663230896,
+    "transition": "FP->TN"
+  },
+  {
+    "image_id": "G1020-247",
+    "ground_truth": 0,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.8045122027397156,
+    "prob_3branch": 0.3099556267261505,
+    "transition": "FP->TN"
+  },
+  {
+    "image_id": "G1020-261",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.18041957914829254,
+    "prob_3branch": 0.5818632245063782,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "G1020-303",
+    "ground_truth": 0,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.5121185779571533,
+    "prob_3branch": 0.33890441060066223,
+    "transition": "FP->TN"
+  },
+  {
+    "image_id": "G1020-421",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.8976786136627197,
+    "prob_3branch": 0.3601216673851013,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "G1020-447",
+    "ground_truth": 0,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.6542403101921082,
+    "prob_3branch": 0.37512439489364624,
+    "transition": "FP->TN"
+  },
+  {
+    "image_id": "G1020-794",
+    "ground_truth": 0,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.6172525882720947,
+    "prob_3branch": 0.49850180745124817,
+    "transition": "FP->TN"
+  },
+  {
+    "image_id": "G1020-809",
+    "ground_truth": 0,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.5705867409706116,
+    "prob_3branch": 0.49588942527770996,
+    "transition": "FP->TN"
+  },
+  {
+    "image_id": "G1020-971",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.21666957437992096,
+    "prob_3branch": 0.5630578398704529,
+    "transition": "TN->FP"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-196",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.017060087993741035,
+    "prob_3branch": 0.9882859587669373,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-325",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.9853832721710205,
+    "prob_3branch": 0.47464531660079956,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-394",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.9972443580627441,
+    "prob_3branch": 0.2815617024898529,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-431",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.4710969030857086,
+    "prob_3branch": 0.6462200284004211,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-652",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.42807939648628235,
+    "prob_3branch": 0.7070430517196655,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-694",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.9152728319168091,
+    "prob_3branch": 0.31101754307746887,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-806",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.4477265775203705,
+    "prob_3branch": 0.9580850005149841,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-888",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.10380645096302032,
+    "prob_3branch": 0.8965125679969788,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-927",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.2772063612937927,
+    "prob_3branch": 0.7137223482131958,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-963",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.1462506651878357,
+    "prob_3branch": 0.9671461582183838,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-1011",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.5505437254905701,
+    "prob_3branch": 0.2975471615791321,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-1028",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.034935466945171356,
+    "prob_3branch": 0.6105790734291077,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-1107",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.9846550226211548,
+    "prob_3branch": 0.40153276920318604,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-1234",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.26216164231300354,
+    "prob_3branch": 0.9847630858421326,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-1269",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.9886530041694641,
+    "prob_3branch": 0.46171945333480835,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-1293",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.172120600938797,
+    "prob_3branch": 0.9520000219345093,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-1745",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.5884073972702026,
+    "prob_3branch": 0.49484947323799133,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-2592",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.6127192974090576,
+    "prob_3branch": 0.4162653982639313,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-2611",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.8510148525238037,
+    "prob_3branch": 0.057073865085840225,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-2730",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.9698262214660645,
+    "prob_3branch": 0.3455962836742401,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-2772",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.2715294063091278,
+    "prob_3branch": 0.748843252658844,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-2904",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.9447197914123535,
+    "prob_3branch": 0.4677874743938446,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-3077",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.8927438855171204,
+    "prob_3branch": 0.4625546932220459,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-3089",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.5038686990737915,
+    "prob_3branch": 0.2453242391347885,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "EyePACS-Glaucoma-3233",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.1831984668970108,
+    "prob_3branch": 0.7543942928314209,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "PAPILA-2",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.9876136779785156,
+    "prob_3branch": 0.39179521799087524,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "PAPILA-39",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.9913854598999023,
+    "prob_3branch": 0.3400924503803253,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "PAPILA-99",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.15903960168361664,
+    "prob_3branch": 0.8295202255249023,
+    "transition": "TN->FP"
+  },
+  {
+    "image_id": "PAPILA-305",
+    "ground_truth": 1,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.7702617645263672,
+    "prob_3branch": 0.29921483993530273,
+    "transition": "TP->FN"
+  },
+  {
+    "image_id": "PAPILA-349",
+    "ground_truth": 0,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.8964459896087646,
+    "prob_3branch": 0.13609665632247925,
+    "transition": "FP->TN"
+  },
+  {
+    "image_id": "PAPILA-365",
+    "ground_truth": 0,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.7531570792198181,
+    "prob_3branch": 0.27658775448799133,
+    "transition": "FP->TN"
+  },
+  {
+    "image_id": "PAPILA-430",
+    "ground_truth": 0,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.8805453777313232,
+    "prob_3branch": 0.16201448440551758,
+    "transition": "FP->TN"
+  },
+  {
+    "image_id": "PAPILA-451",
+    "ground_truth": 0,
+    "pred_2branch": 1,
+    "pred_3branch": 0,
+    "prob_2branch": 0.667151927947998,
+    "prob_3branch": 0.19260266423225403,
+    "transition": "FP->TN"
+  },
+  {
+    "image_id": "FIVES-11",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.4197187125682831,
+    "prob_3branch": 0.5456793308258057,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "FIVES-60",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.05369288846850395,
+    "prob_3branch": 0.7457661032676697,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "FIVES-113",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.2778972387313843,
+    "prob_3branch": 0.5704824328422546,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "FIVES-128",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.08433982729911804,
+    "prob_3branch": 0.6300361156463623,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "FIVES-147",
+    "ground_truth": 1,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.2643003463745117,
+    "prob_3branch": 0.5170292258262634,
+    "transition": "FN->TP"
+  },
+  {
+    "image_id": "FIVES-300",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.24211104214191437,
+    "prob_3branch": 0.6470620632171631,
+    "transition": "TN->FP"
+  },
+  {
+    "image_id": "FIVES-338",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.2330627143383026,
+    "prob_3branch": 0.5726276636123657,
+    "transition": "TN->FP"
+  },
+  {
+    "image_id": "FIVES-355",
+    "ground_truth": 0,
+    "pred_2branch": 0,
+    "pred_3branch": 1,
+    "prob_2branch": 0.03700193017721176,
+    "prob_3branch": 0.5375442504882812,
+    "transition": "TN->FP"
+  }
+]

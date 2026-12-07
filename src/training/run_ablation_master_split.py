@@ -41,7 +41,12 @@ def set_seed(seed: int = 42):
 def prepare_master_dataloaders(split_csv_path: Path, dataset_root: Path, batch_size: int = 4):
     df = pd.read_csv(split_csv_path)
     df = df[df["types"].isin([0, 1])].copy()
-    df["fundus_path"] = "full-fundus/" + df["fundus"].astype(str).str.lstrip("/")
+    fundus_series = df["fundus"].astype(str).str.lstrip("/")
+    df["fundus_path"] = np.where(
+        fundus_series.str.startswith("full-fundus/"),
+        fundus_series,
+        "full-fundus/" + fundus_series,
+    )
     df["glaucoma_label"] = df["types"].astype(int)
     df["image_id"] = df["names"].astype(str)
 

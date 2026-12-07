@@ -1,0 +1,56 @@
+{
+  "2branch_no_vessel": {
+    "accuracy": 0.8896103895622505,
+    "sensitivity": 0.8027972026849235,
+    "specificity": 0.9443954103314743,
+    "precision": 0.9010989009574414,
+    "auc_roc": 0.9536745690320272,
+    "confusion_matrix": [
+      [
+        1070,
+        63
+      ],
+      [
+        141,
+        574
+      ]
+    ],
+    "loss": 0.27660841321183605
+  },
+  "3branch_hybrid_sc1_eval": {
+    "accuracy": 0.9220779220280261,
+    "sensitivity": 0.846153846035503,
+    "specificity": 0.9699911737890563,
+    "precision": 0.9467918621366523,
+    "auc_roc": 0.9743351088452588,
+    "confusion_matrix": [
+      [
+        1099,
+        34
+      ],
+      [
+        110,
+        605
+      ]
+    ],
+    "loss": 0.20210347353990765
+  },
+  "paired_comparison": {
+    "mcnemar_table": {
+      "both_correct_n11": 1612,
+      "both_wrong_n00": 112,
+      "2b_wrong_3b_right_n01": 92,
+      "2b_right_3b_wrong_n10": 32
+    },
+    "mcnemar_exact_p": 6.528097537856775e-08,
+    "mcnemar_chi2_stat": 28.072580645161292,
+    "mcnemar_chi2_p": 1.1684971379377629e-07,
+    "transitions": {
+      "TP_2b_to_FN_3b": 20,
+      "FN_2b_to_TP_3b": 51,
+      "FP_2b_to_TN_3b": 41,
+      "TN_2b_to_FP_3b": 12
+    },
+    "total_changed": 124
+  }
+}

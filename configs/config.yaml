@@ -19,9 +19,10 @@ data:
 # Pelatihan Tahap 1: Segmentasi (DUNet)
 segmentation:
   batch_size: 4
-  epochs: 50
+  epochs: 25
   learning_rate: 0.0001
   loss_type: "bce_dice"  # bce_dice atau dice
+  targets: ["od", "oc", "vessel"]
   variants:
     vanilla:
       name: "Vanilla_DUNet"
@@ -30,8 +31,8 @@ segmentation:
 
 # Pelatihan Tahap 2: Deteksi Glaukoma (Three-Branch ResNet50)
 detection:
-  batch_size: 8
-  epochs: 40
+  batch_size: 4
+  epochs: 20
   learning_rate: 0.00005
   backbone: "resnet50"
   pretrained: true

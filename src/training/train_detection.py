@@ -37,11 +37,27 @@ def get_device(preferred: str = "auto") -> torch.device:
     return torch.device("cpu")
 
 
-def load_segmentation_models(variant: str, seg_dir: str, device: torch.device):
+def load_segmentation_models(variant: str, seg_dir: str, device: torch.device, subset: str = "all"):
     """Memuat checkpoint modul segmentasi OD dan Pembuluh Darah lalu membekukan parameternya."""
     seg_path = Path(seg_dir)
-    od_ckpt = seg_path / f"best_{variant}_od.pth"
-    vessel_ckpt = seg_path / f"best_{variant}_vessel.pth"
+    
+    # Cari checkpoint OD adaptif (cek subset spesifik dulu, lalu fallback ke general)
+    od_candidates = [
+        seg_path / f"best_{variant}_od_{subset.lower()}.pth",
+        seg_path / f"best_{variant}_od.pth",
+        seg_path.parent / "segmentation" / f"best_{variant}_od.pth",
+        seg_path.parent / "full" / f"best_{variant}_od.pth",
+    ]
+    od_ckpt = next((c for c in od_candidates if c.exists()), seg_path / f"best_{variant}_od.pth")
+
+    # Cari checkpoint Vessel adaptif
+    vessel_candidates = [
+        seg_path / f"best_{variant}_vessel_{subset.lower()}.pth",
+        seg_path / f"best_{variant}_vessel.pth",
+        seg_path.parent / "segmentation" / f"best_{variant}_vessel.pth",
+        seg_path.parent / "full" / f"best_{variant}_vessel.pth",
+    ]
+    vessel_ckpt = next((c for c in vessel_candidates if c.exists()), seg_path / f"best_{variant}_vessel.pth")
 
     if variant == "vanilla":
         model_od = VanillaDUNet(in_channels=3, out_classes=1)
@@ -155,8 +171,10 @@ def train_detection(
     batch_size: int = 4,
     lr: float = 5e-5,
     pretrained: bool = True,
+    apply_imagenet_norm: bool = False,
     device_pref: str = "auto",
-    output_dir: str = "checkpoints/detection"
+    output_dir: str = "checkpoints/detection",
+    subset: str = "all"
 ):
     device = get_device(device_pref)
     output_path = Path(output_dir)
@@ -170,7 +188,7 @@ def train_detection(
         sc_name = "Scenario2_Standard_Focal"
         gamma = 2.0
         # Hitung rasio empiris dari dataset
-        df_temp = get_dataloaders(csv_path, root_dir, batch_size=batch_size)[3]
+        df_temp = get_dataloaders(csv_path, root_dir, batch_size=batch_size, subset=subset if subset.lower() != "all" else None)[3]
         n_norm = sum(df_temp["glaucoma_label"] == 0)
         n_glauc = max(sum(df_temp["glaucoma_label"] == 1), 1)
         alpha = float(n_norm) / float(n_glauc)
@@ -180,22 +198,35 @@ def train_detection(
     else:
         raise ValueError(f"Skenario tidak valid: {scenario}. Pilih 1, 2, atau 3.")
 
+    sub_suffix = f"_{subset.lower()}" if subset.lower() != "all" else ""
     alpha_str = f"{alpha:.2f}" if isinstance(alpha, (int, float)) else str(alpha)
+    tag = f"{variant}_sc{scenario}_{sc_name}{sub_suffix}"
     print(f"\n🚀 Menjalankan Pelatihan Deteksi Glaukoma:")
     print(f"   - Segmenter Variant : {variant.upper()}")
+    print(f"   - Subset Filter     : {subset.upper()}")
     print(f"   - Ablation Scenario : {sc_name}")
     print(f"   - Focal Loss Config : gamma={gamma}, alpha={alpha_str}")
     print(f"   - Device            : {device}")
     print(f"   - Epochs            : {epochs} | Batch Size: {batch_size} | LR: {lr}")
 
     # 2. Muat Data
-    train_loader, val_loader, test_loader, _ = get_dataloaders(csv_path, root_dir, batch_size=batch_size)
+    train_loader, val_loader, test_loader, _ = get_dataloaders(
+        csv_path,
+        root_dir,
+        batch_size=batch_size,
+        subset=subset if subset.lower() != "all" else None
+    )
 
     # 3. Muat Modul Segmentasi Beku
-    model_od, model_vessel = load_segmentation_models(variant, seg_dir, device)
+    model_od, model_vessel = load_segmentation_models(variant, seg_dir, device, subset=subset)
 
     # 4. Inisialisasi Detektor
-    detector = ThreeBranchResNet50(num_classes=2, pretrained=pretrained, fusion_method="average").to(device)
+    detector = ThreeBranchResNet50(
+        num_classes=2,
+        pretrained=pretrained,
+        fusion_method="average",
+        apply_imagenet_norm=apply_imagenet_norm
+    ).to(device)
 
     # 5. Loss & Optimizer
     criterion = FocalLoss(alpha=alpha, gamma=gamma)
@@ -205,7 +236,8 @@ def train_detection(
     # 6. Training Loop
     best_auc = -1.0
     history = []
-    tag = f"detector_{variant}_sc{scenario}"
+    sub_suffix = f"_{subset.lower()}" if subset.lower() != "all" else ""
+    tag = f"detector_{variant}_sc{scenario}{sub_suffix}"
     best_ckpt = output_path / f"best_{tag}.pth"
 
     for epoch in range(1, epochs + 1):
@@ -256,26 +288,58 @@ def train_detection(
     with open(log_path, "w") as f:
         json.dump(history, f, indent=2)
 
+    # 7. Evaluasi Independen pada Test Set menggunakan Checkpoint Terbaik
+    print(f"\n🔍 Menjalankan Evaluasi Independen pada Test Set...")
+    best_checkpoint = torch.load(best_ckpt, map_location=device)
+    detector.load_state_dict(best_checkpoint["model_state_dict"])
+    test_metrics = validate_detector(detector, model_od, model_vessel, test_loader, criterion, device)
+
+    test_log_path = output_path / f"test_metrics_{tag}.json"
+    with open(test_log_path, "w") as f:
+        json.dump(test_metrics, f, indent=2)
+
     print(f"\n✅ Pelatihan {tag.upper()} Selesai!")
-    print(f"   Best Val AUC   : {best_auc:.4f}")
-    print(f"   Checkpoint Path: {best_ckpt}")
-    print(f"   History Log    : {log_path}\n")
+    print(f"   Best Val AUC     : {best_auc:.4f}")
+    print(f"   Test Set AUC     : {test_metrics['auc_roc']:.4f}")
+    print(f"   Test Set Accuracy: {test_metrics['accuracy']:.4f}")
+    print(f"   Test Set F1-Score: {test_metrics['f1_score']:.4f}")
+    print(f"   Test Sensitivity : {test_metrics['sensitivity']:.4f}")
+    print(f"   Test Specificity : {test_metrics['specificity']:.4f}")
+    print(f"   Checkpoint Path  : {best_ckpt}")
+    print(f"   History Log      : {log_path}")
+    print(f"   Test Metrics Log : {test_log_path}\n")
 
     return best_ckpt, history
 
 
+def find_default_dataset_paths() -> tuple:
+    candidates = [
+        (PROJECT_ROOT.parent / "dataset" / "smdg-19" / "archive" / "metadata - standardized.csv", PROJECT_ROOT.parent / "dataset" / "smdg-19" / "archive"),
+        (PROJECT_ROOT.parent / "dataset" / "metadata - standardized.csv", PROJECT_ROOT.parent / "dataset"),
+        (PROJECT_ROOT / "dataset" / "metadata - standardized.csv", PROJECT_ROOT / "dataset"),
+        (PROJECT_ROOT / "data/raw/smdg-19/metadata_smdg19.csv", PROJECT_ROOT / "data/raw/smdg-19"),
+    ]
+    for csv_c, root_c in candidates:
+        if csv_c.exists():
+            return str(csv_c), str(root_c)
+    return str(candidates[0][0]), str(candidates[0][1])
+
+
 def main():
+    default_csv, default_root = find_default_dataset_paths()
     parser = argparse.ArgumentParser(description="MultiGlaucNet Stage 2: Glaucoma Detection Training")
     parser.add_argument("--variant", choices=["vanilla", "hybrid"], default="vanilla")
     parser.add_argument("--scenario", type=int, choices=[1, 2, 3], default=1, help="Skenario Loss: 1 (CE), 2 (Std Focal), 3 (Extreme)")
-    parser.add_argument("--csv-path", default="data/raw/smdg-19/metadata_smdg19.csv")
-    parser.add_argument("--root-dir", default="data/raw/smdg-19")
+    parser.add_argument("--csv-path", default=default_csv)
+    parser.add_argument("--root-dir", default=default_root)
     parser.add_argument("--seg-dir", default="checkpoints/segmentation")
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--batch-size", type=int, default=4)
     parser.add_argument("--lr", type=float, default=5e-5)
+    parser.add_argument("--apply-imagenet-norm", action="store_true", help="Aktifkan normalisasi ImageNet z-score")
     parser.add_argument("--device", choices=["auto", "cuda", "mps", "cpu"], default="auto")
     parser.add_argument("--output-dir", default="checkpoints/detection")
+    parser.add_argument("--subset", default="all", help="Subset dataset untuk Head-to-Head (contoh: refuge, all)")
     args = parser.parse_args()
 
     train_detection(
@@ -287,8 +351,10 @@ def main():
         epochs=args.epochs,
         batch_size=args.batch_size,
         lr=args.lr,
+        apply_imagenet_norm=args.apply_imagenet_norm,
         device_pref=args.device,
-        output_dir=args.output_dir
+        output_dir=args.output_dir,
+        subset=args.subset
     )
 
 

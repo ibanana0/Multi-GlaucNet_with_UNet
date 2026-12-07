@@ -38,9 +38,9 @@ class RetinalPreprocessor:
         h, w = gray.shape
         pad = 5
         rmin = max(0, rmin - pad)
-        rmax = min(h, rmax + pad)
+        rmax = min(h, rmax + pad + 1)
         cmin = max(0, cmin - pad)
-        cmax = min(w, cmax + pad)
+        cmax = min(w, cmax + pad + 1)
 
         cropped_img = image[rmin:rmax, cmin:cmax]
 
@@ -49,6 +49,9 @@ class RetinalPreprocessor:
             cropped_masks = {}
             for k, m in masks.items():
                 if m is not None:
+                    # Pastikan dimensi masker selaras dengan citra sebelum di-crop
+                    if m.shape[:2] != (h, w):
+                        m = cv2.resize(m, (w, h), interpolation=cv2.INTER_NEAREST)
                     cropped_masks[k] = m[rmin:rmax, cmin:cmax]
                 else:
                     cropped_masks[k] = None
@@ -78,7 +81,7 @@ class RetinalPreprocessor:
         interp = cv2.INTER_NEAREST if is_mask else cv2.INTER_LINEAR
         return cv2.resize(image, self.target_size, interpolation=interp)
 
-    def process(self, image: np.ndarray, od_mask: Optional[np.ndarray] = None, vessel_mask: Optional[np.ndarray] = None) -> Dict[str, np.ndarray]:
+    def process(self, image: np.ndarray, od_mask: Optional[np.ndarray] = None, vessel_mask: Optional[np.ndarray] = None, oc_mask: Optional[np.ndarray] = None) -> Dict[str, np.ndarray]:
         """
         Menjalankan seluruh pipeline pre-processing (ROI Crop -> CLAHE -> Resize 512x512).
         """
@@ -87,6 +90,8 @@ class RetinalPreprocessor:
             masks["od"] = od_mask
         if vessel_mask is not None:
             masks["vessel"] = vessel_mask
+        if oc_mask is not None:
+            masks["oc"] = oc_mask
 
         # 1. ROI Crop
         cropped_img, cropped_masks = self.crop_roi(image, masks=masks if len(masks) > 0 else None)
@@ -104,6 +109,9 @@ class RetinalPreprocessor:
                 resized_od = self.resize(cropped_masks["od"], is_mask=True)
                 # Binarisasi masker ground truth jika rentang 0-255
                 result["od_mask"] = (resized_od > 127).astype(np.float32)
+            if "oc" in cropped_masks and cropped_masks["oc"] is not None:
+                resized_oc = self.resize(cropped_masks["oc"], is_mask=True)
+                result["oc_mask"] = (resized_oc > 127).astype(np.float32)
             if "vessel" in cropped_masks and cropped_masks["vessel"] is not None:
                 resized_vessel = self.resize(cropped_masks["vessel"], is_mask=True)
                 result["vessel_mask"] = (resized_vessel > 127).astype(np.float32)

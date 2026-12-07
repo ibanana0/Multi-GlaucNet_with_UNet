@@ -14,6 +14,7 @@ checkpoints/*.pth
 checkpoints/*/*.pth
 *.pt
 *.pth
+*.log
 
 # Dataset storage (ignore heavy image files & zip archives, keep directory)
 data/raw/smdg-19/*.zip
@@ -35,3 +36,8 @@ kaggle.json
 # Results / logs
 results/*.png
 results/visualizations/*.png
+
+checkpoints
+
+backup
+splits

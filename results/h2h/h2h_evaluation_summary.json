@@ -1,0 +1,139 @@
+{
+  "experiment": "Phase 1 Head-to-Head (H2H) REFUGE & Blood Vessel Benchmark",
+  "source_dir": "checkpoints/h2h",
+  "segmentation": {
+    "vanilla_od_refuge": {
+      "model": "Vanilla DUNet",
+      "target": "Optic Disc (REFUGE)",
+      "test_samples": 120,
+      "dice": 0.9538440454488208,
+      "iou": 0.9136873488204688,
+      "accuracy": 0.9983160791317299,
+      "sensitivity": 0.956784876364868,
+      "specificity": 0.9991678294013729,
+      "loss": 0.07326751867355394,
+      "epochs_trained": 25,
+      "best_epoch": 24,
+      "best_val_dice": 0.9618733772808249,
+      "source_file": "checkpoints/h2h/test_metrics_vanilla_od_refuge.json"
+    },
+    "hybrid_od_refuge": {
+      "model": "Hybrid DUNet",
+      "target": "Optic Disc (REFUGE)",
+      "test_samples": 120,
+      "dice": 0.9569219169627542,
+      "iou": 0.9175932315547799,
+      "accuracy": 0.9984455266273716,
+      "sensitivity": 0.9726918897931311,
+      "specificity": 0.9989196841301764,
+      "loss": 0.24092612852734968,
+      "epochs_trained": 25,
+      "best_epoch": 15,
+      "best_val_dice": 0.959529862273587,
+      "source_file": "checkpoints/h2h/test_metrics_hybrid_od_refuge.json"
+    },
+    "hybrid_oc_refuge": {
+      "model": "Hybrid DUNet",
+      "target": "Optic Cup (REFUGE)",
+      "test_samples": 120,
+      "dice": 0.8810668757175312,
+      "iou": 0.7881370174424421,
+      "accuracy": 0.9987407715851616,
+      "sensitivity": 0.9400476010673922,
+      "specificity": 0.9990767230405404,
+      "loss": 0.49376749647550344,
+      "epochs_trained": 25,
+      "best_epoch": 25,
+      "best_val_dice": 0.8773209560254519,
+      "source_file": "checkpoints/h2h/test_metrics_hybrid_oc_refuge.json"
+    },
+    "vanilla_vessel": {
+      "model": "Vanilla DUNet",
+      "target": "Blood Vessel (SMDG-19 Guarded)",
+      "test_samples": 69,
+      "dice": 0.8956213480015319,
+      "iou": 0.8121988206836125,
+      "accuracy": 0.9843449728828554,
+      "sensitivity": 0.8936143301469935,
+      "specificity": 0.9916199270515353,
+      "loss": 0.1678971345935549,
+      "epochs_trained": 25,
+      "best_epoch": 22,
+      "best_val_dice": 0.8950989626438051,
+      "source_file": "checkpoints/h2h/test_metrics_vanilla_vessel.json"
+    },
+    "hybrid_vessel": {
+      "model": "Hybrid DUNet",
+      "target": "Blood Vessel (SMDG-19 Guarded)",
+      "test_samples": 69,
+      "dice": 0.8487697684419884,
+      "iou": 0.7386178746189758,
+      "accuracy": 0.976711818150016,
+      "sensitivity": 0.8678627682152971,
+      "specificity": 0.9854591283770858,
+      "loss": 0.37020859377724785,
+      "epochs_trained": 25,
+      "best_epoch": 19,
+      "best_val_dice": 0.8482819193847487,
+      "source_file": "checkpoints/h2h/test_metrics_hybrid_vessel.json"
+    }
+  },
+  "detection": {
+    "Vanilla_Scenario3_ExtremeFocal_REFUGE": {
+      "model": "Vanilla DUNet + ResNet-50 (Sc3 Extreme Focal)",
+      "loss": 0.0018159988249429248,
+      "subset": "REFUGE",
+      "test_samples": 121,
+      "accuracy": 0.9504132223550305,
+      "sensitivity": 0.6666666611111112,
+      "specificity": 0.9816513752461915,
+      "precision": 0.7999999920000002,
+      "f1_score": 0.7272726710743835,
+      "auc_roc": 0.9342507645259939,
+      "youden_optimal_threshold": 0.47950369119644165,
+      "youden_j_score": 0.731651376146789,
+      "confusion_matrix": [
+        [
+          107,
+          2
+        ],
+        [
+          4,
+          8
+        ]
+      ],
+      "epochs_trained": 20,
+      "best_epoch": 18,
+      "best_val_auc": 0.9722222222222222,
+      "source_file": "checkpoints/h2h/test_metrics_detector_vanilla_sc3_refuge.json"
+    },
+    "Hybrid_Scenario3_ExtremeFocal_REFUGE": {
+      "model": "Hybrid DUNet + ResNet-50 (Sc3 Extreme Focal)",
+      "loss": 0.002790190320264485,
+      "subset": "REFUGE",
+      "test_samples": 121,
+      "accuracy": 0.9669421479612049,
+      "sensitivity": 0.74999999375,
+      "specificity": 0.9908256871643801,
+      "precision": 0.8999999910000002,
+      "f1_score": 0.8181817611570279,
+      "auc_roc": 0.918960244648318,
+      "youden_optimal_threshold": 0.518345296382904,
+      "youden_j_score": 0.7408256880733946,
+      "confusion_matrix": [
+        [
+          108,
+          1
+        ],
+        [
+          3,
+          9
+        ]
+      ],
+      "epochs_trained": 20,
+      "best_epoch": 16,
+      "best_val_auc": 0.9729938271604939,
+      "source_file": "checkpoints/h2h/test_metrics_detector_hybrid_sc3_refuge.json"
+    }
+  }
+}
